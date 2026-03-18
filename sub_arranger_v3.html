@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sub Arranger</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#080c0e;--bg1:#0d1317;--bg2:#111820;--bg3:#162028;
+  --border:#1a2830;
+  --acc:#4a7070;        /* gris-teal muy apagado */
+  --acc2:#2e5050;       /* versión más oscura */
+  --acc-dim:rgba(74,112,112,0.06);
+  --acc-sep:rgba(74,112,112,0.1);
+  --acc-border:rgba(74,112,112,0.18);
+  --text:#c8d8dc;       /* blanco frío apagado */
+  --text-in:#b0c8d0;    /* inputs — más hacia el blanco */
+  --text2:#526e76;      /* labels secundarios */
+  --text3:#2e4a52;      /* hints, placeholders */
+  --mono:'Share Tech Mono',monospace;
+  --cond:'Barlow Condensed',sans-serif;
+}
+body{font-family:var(--mono);background:var(--bg);color:var(--text2);min-height:100vh;padding:10px;}
+
+.header{display:flex;justify-content:space-between;align-items:center;background:var(--bg1);padding:9px 14px;border:1px solid var(--border);border-left:2px solid var(--acc2);margin-bottom:10px;}
+.logo{font-family:var(--cond);font-size:17px;font-weight:900;letter-spacing:3px;text-transform:uppercase;}
+.logo span{color:var(--acc);font-weight:400;}
+.logo b{color:var(--text);font-weight:400;}
+#env-data{font-size:8px;color:var(--text3);letter-spacing:1px;margin-top:2px;}
+
+.btn-clima{font-size:9px;background:var(--acc-dim);color:var(--acc);font-weight:400;padding:5px 9px;border:1px solid var(--acc-border);cursor:pointer;text-transform:uppercase;letter-spacing:1px;border-radius:0;transition:background 0.15s;}
+.btn-clima:hover{background:rgba(90,138,138,0.13);}
+
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:600px){.layout{grid-template-columns:1fr;}}
+
+.card{background:var(--bg1);border:1px solid var(--border);padding:11px;}
+.card-accent{border-left:2px solid rgba(90,138,138,0.2);}
+
+.step-label{font-size:8px;color:var(--acc);font-weight:400;text-transform:uppercase;letter-spacing:2px;border-bottom:1px solid var(--acc-sep);padding-bottom:5px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.step-label::before{content:attr(data-n);background:var(--acc2);color:var(--bg);font-size:7px;font-weight:900;padding:1px 4px;letter-spacing:0;}
+
+.lbl{font-size:8px;font-weight:400;text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:3px;}
+.lbl.t{color:var(--acc);}
+.lbl.w{color:var(--text3);}
+
+input[type=number]{font-family:var(--mono);background:var(--bg2);border:1px solid var(--border);border-bottom:2px solid rgba(61,102,102,0.4);color:var(--text-in);outline:none;width:100%;padding:4px 6px;font-size:13px;border-radius:0;}
+input[type=number]:focus{border-bottom-color:var(--acc);background:var(--bg3);}
+select{font-family:var(--mono);background:var(--bg2);border:1px solid var(--border);border-bottom:2px solid rgba(61,102,102,0.4);color:var(--text-in);outline:none;width:100%;padding:5px 6px;font-size:12px;cursor:pointer;border-radius:0;}
+
+/* range */
+.range-block{background:var(--bg2);border:1px solid var(--border);padding:10px;margin-top:8px;}
+.range-endpoints{display:flex;justify-content:space-between;font-size:8px;margin-bottom:4px;color:var(--text3);}
+.slider-wrap{position:relative;height:22px;margin-bottom:4px;}
+.range-bar-bg{position:absolute;top:50%;transform:translateY(-50%);left:0;right:0;height:3px;background:var(--bg3);}
+.range-bar-fill{position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,rgba(90,138,138,0.2),rgba(90,138,138,0.45));}
+input[type=range]{position:absolute;top:50%;transform:translateY(-50%);left:0;width:100%;appearance:none;background:transparent;margin:0;cursor:pointer;z-index:2;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:var(--acc);border:2px solid var(--bg);cursor:pointer;border-radius:0;}
+input[type=range]::-webkit-slider-runnable-track{background:transparent;height:3px;}
+
+.sep-val{font-size:13px;color:#a0bec6;text-align:center;margin:3px 0;font-weight:400;}
+.sep-sub{font-size:8px;text-align:center;color:#3a5a62;text-transform:uppercase;letter-spacing:1px;}
+.range-hint{font-size:8px;color:var(--text3);font-style:italic;margin-top:6px;border-top:1px solid var(--border);padding-top:5px;}
+
+/* results */
+.result-box{background:var(--bg2);border:1px solid var(--border);border-top:1px solid var(--acc-sep);padding:10px;margin-top:8px;}
+.res-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--border);}
+.res-row:last-child{border-bottom:none;padding-top:5px;}
+.res-row .k{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;}
+.res-row .v{font-size:11px;color:#8aaab4;}
+.res-row .v.t{color:var(--acc);font-size:16px;}
+
+.btn-report{width:100%;font-family:var(--mono);font-weight:400;background:var(--bg2);color:var(--acc);padding:8px;font-size:9px;text-transform:uppercase;cursor:pointer;border:1px solid var(--acc-border);letter-spacing:2px;transition:all 0.15s;margin-top:8px;border-radius:0;}
+.btn-report:hover{background:var(--acc-dim);border-color:var(--acc);}
+
+/* canvas */
+.canvas-wrap{position:relative;background:black;aspect-ratio:16/9;border:1px solid var(--border);overflow:hidden;}
+canvas{width:100%;height:100%;display:block;}
+.dsp-overlay{position:absolute;top:8px;left:8px;background:rgba(8,12,14,0.92);padding:7px 10px;border:1px solid var(--border);border-left:2px solid var(--acc-border);}
+.dsp-lbl{font-size:7px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:1px;}
+#overlay-val{font-size:13px;color:var(--acc);font-weight:400;}
+#overlay-sub{font-size:7px;color:var(--text);text-transform:uppercase;margin-top:2px;line-height:1.6;}
+.sim-note{position:absolute;bottom:5px;right:5px;font-size:7px;color:var(--text3);background:rgba(8,12,14,0.7);padding:2px 5px;}
+
+.legend{display:flex;align-items:center;gap:6px;margin-top:5px;}
+.legend-bar{flex:1;height:4px;background:linear-gradient(90deg,#00008b,#0000ff,#00d4c8,#00ff80,#ffff00,#ff8000,#ff0000);}
+.legend-lbl{font-size:7px;color:var(--text3);white-space:nowrap;}
+
+#description{font-size:8px;color:var(--text);line-height:1.7;padding:8px 10px;background:var(--bg1);border:1px solid var(--border);margin-top:6px;white-space:pre-line;}
+
+.canvas-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);}
+.left-col{display:flex;flex-direction:column;gap:8px;}
+.right-col{display:flex;flex-direction:column;gap:6px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo"><span>SUB</span> <b>ARRANGER</b></div>
+    <div id="env-data">AGUARDANDO DATOS...</div>
+  </div>
+  <button class="btn-clima" onclick="getLocationWeather()">CLIMA 📍</button>
+</div>
+
+<div class="layout">
+  <div class="left-col">
+    <div class="card card-accent">
+      <div class="step-label" data-n="01">Datos del arreglo</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div><span class="lbl t">Cantidad de Subs</span><input type="number" id="sub-count" value="8" min="1" oninput="onDataChange()"></div>
+        <div><span class="lbl w">Ancho Caja (cm)</span><input type="number" id="sub-width" value="60" min="1" oninput="onDataChange()"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><span class="lbl t">Freq Corte (Hz)</span><input type="number" id="freq" value="80" min="20" oninput="onDataChange()"></div>
+        <div><span class="lbl w">Unidad</span>
+          <select id="unit" onchange="onDataChange()"><option value="cm">cm</option><option value="ms">ms</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-label" data-n="02">Separación (luz entre cajas)</div>
+      <div class="range-block">
+        <div class="range-endpoints">
+          <span>0 cm // touching</span>
+          <span>MÁX: <span id="gap-max">--</span> // λ/2</span>
+        </div>
+        <div class="slider-wrap">
+          <div class="range-bar-bg"><div class="range-bar-fill" id="bar-fill" style="width:0%"></div></div>
+          <input type="range" id="gap-slider" min="0" max="100" value="0" step="1" oninput="onSliderChange()">
+        </div>
+        <div class="sep-val" id="sep-display">0 cm</div>
+        <div class="sep-sub" id="sep-lambda">0% // C a C: --</div>
+        <div class="range-hint">Sobre λ/2 aparecen lóbulos de grating.</div>
+      </div>
+      <div class="result-box">
+        <div class="res-row"><span class="k">C a C resultante</span><span id="res-c2c" class="v">--</span></div>
+        <div class="res-row"><span class="k">LONGITUD TOTAL</span><span id="res-total" class="v t">--</span></div>
+      </div>
+      <button class="btn-report" onclick="generateReport()">▶ Generar Reporte PDF</button>
+    </div>
+  </div>
+
+  <div class="right-col">
+    <div class="canvas-wrap">
+      <canvas id="sim"></canvas>
+      <div class="dsp-overlay">
+        <div class="dsp-lbl">Longitud Total</div>
+        <div id="overlay-val">--</div>
+        <div id="overlay-sub">--</div>
+      </div>
+      <div class="sim-note">SPL — suma energética</div>
+    </div>
+    <div class="legend">
+      <span class="legend-lbl">BAJO</span>
+      <div class="legend-bar"></div>
+      <span class="legend-lbl">ALTO SPL</span>
+    </div>
+    <div id="description"></div>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById('sim');
+const ctx=canvas.getContext('2d');
+let currentTemp=20;
+let state={lambda:4.3,v:344,gapMax:0,widthM:0.6,count:8,gapChosen:0};
+let needsRedraw=true;
+
+function splColor(t){
+  t=Math.max(0,Math.min(1,t));
+  const stops=[[0,0,100],[0,0,220],[0,180,220],[0,230,100],[200,240,0],[255,180,0],[255,60,0],[220,0,0]];
+  const seg=(stops.length-1)*t,i=Math.min(Math.floor(seg),stops.length-2),f=seg-i;
+  const a=stops[i],b=stops[i+1];
+  return[Math.round(a[0]+(b[0]-a[0])*f),Math.round(a[1]+(b[1]-a[1])*f),Math.round(a[2]+(b[2]-a[2])*f)];
+}
+
+function onDataChange(){
+  const f=parseFloat(document.getElementById('freq').value)||80;
+  const count=parseInt(document.getElementById('sub-count').value)||1;
+  const wCm=parseFloat(document.getElementById('sub-width').value)||60;
+  const v=331.4+(0.606*currentTemp);
+  const lambda=v/f;
+  const widthM=wCm/100;
+  const gapMax=Math.max(0,(lambda/2)-widthM);
+  document.getElementById('env-data').innerText=`TEMP: ${currentTemp}°C  //  V: ${v.toFixed(1)} m/s  //  λ: ${lambda.toFixed(2)} m`;
+  document.getElementById('gap-max').innerText=(gapMax*100).toFixed(1)+" cm";
+  const slider=document.getElementById('gap-slider');
+  const sMax=Math.round(gapMax*100);
+  slider.max=sMax;
+  if(parseInt(slider.value)>sMax) slider.value=sMax;
+  state={lambda,v,gapMax,widthM,count,gapChosen:parseInt(slider.value)/100};
+  updateResults();needsRedraw=true;
+}
+
+function onSliderChange(){
+  state.gapChosen=parseInt(document.getElementById('gap-slider').value)/100;
+  updateResults();needsRedraw=true;
+}
+
+function updateResults(){
+  const{lambda,v,gapMax,widthM,count,gapChosen}=state;
+  const unit=document.getElementById('unit').value;
+  const c2c=widthM+gapChosen;
+  const total=(count*widthM)+((count-1)*gapChosen);
+  const pct=gapMax>0?Math.round((gapChosen/gapMax)*100):0;
+  const lFrac=(c2c/lambda).toFixed(2);
+  document.getElementById('bar-fill').style.width=pct+'%';
+  document.getElementById('sep-display').innerText=unit==='cm'?(gapChosen*100).toFixed(1)+" cm":((gapChosen/v)*1000).toFixed(2)+" ms";
+  document.getElementById('sep-lambda').innerText=`${pct}% del rango  //  C a C: ${(c2c*100).toFixed(1)} cm (${lFrac}λ)`;
+  document.getElementById('res-c2c').innerText=unit==='cm'?(c2c*100).toFixed(1)+" cm":((c2c/v)*1000).toFixed(2)+" ms";
+  document.getElementById('res-total').innerText=total.toFixed(2)+" m";
+  document.getElementById('overlay-val').innerText=total.toFixed(2)+" m";
+  document.getElementById('overlay-sub').innerText=`${count} SUBS  //  LUZ: ${(gapChosen*100).toFixed(1)}cm\nC a C: ${(c2c*100).toFixed(1)}cm  //  ${lFrac}λ`;
+  const f=parseFloat(document.getElementById('freq').value)||80;
+  document.getElementById('description').innerText=
+    `// ${count} subs × ${(widthM*100).toFixed(0)}cm  |  f: ${f}Hz  |  λ: ${lambda.toFixed(2)}m\n`+
+    `// RANGO LUZ: 0 cm → ${(gapMax*100).toFixed(1)} cm (λ/2)\n`+
+    `// ELEGIDO: ${(gapChosen*100).toFixed(1)} cm  →  TOTAL: ${total.toFixed(2)} m`;
+}
+
+function draw(){
+  if(needsRedraw){renderHeatmap();needsRedraw=false;}
+  requestAnimationFrame(draw);
+}
+
+function renderHeatmap(){
+  const w=canvas.width=canvas.offsetWidth;
+  const h=canvas.height=canvas.offsetHeight;
+  const{lambda,widthM,count,gapChosen}=state;
+  const n=Math.min(count,24);
+  const c2cM=widthM+gapChosen;
+  const arrLenM=n>1?c2cM*(n-1)+widthM:widthM;
+  const ppm=Math.min(90,(w*0.55)/Math.max(arrLenM,0.5));
+  const spacingPx=c2cM*ppm;
+  const totalPx=spacingPx*(n-1);
+  const sources=[];
+  for(let i=0;i<n;i++) sources.push({x:w/2-totalPx/2+i*spacingPx,y:h*0.5});
+  const imgData=ctx.createImageData(w,h);
+  const pixels=imgData.data;
+  let maxVal=0;
+  const vals=new Float32Array(w*h);
+  for(let py=0;py<h;py++){
+    for(let px=0;px<w;px++){
+      let sumE=0;
+      for(let i=0;i<n;i++){
+        const dx=(px-sources[i].x)/ppm,dy=(py-sources[i].y)/ppm;
+        const r=Math.max(Math.sqrt(dx*dx+dy*dy),0.25);
+        sumE+=1/(r*r);
+      }
+      const val=Math.sqrt(sumE);
+      vals[py*w+px]=val;
+      if(val>maxVal)maxVal=val;
+    }
+  }
+  for(let py=0;py<h;py++){
+    for(let px=0;px<w;px++){
+      const t=Math.pow(vals[py*w+px]/maxVal,0.5);
+      const rgb=splColor(t);
+      const idx=(py*w+px)*4;
+      pixels[idx]=rgb[0];pixels[idx+1]=rgb[1];pixels[idx+2]=rgb[2];pixels[idx+3]=255;
+    }
+  }
+  ctx.putImageData(imgData,0,0);
+  const boxW=Math.max(5,widthM*ppm);
+  const boxH=Math.max(8,boxW*0.65);
+  sources.forEach((s,i)=>{
+    ctx.fillStyle='rgba(8,12,14,0.8)';
+    ctx.fillRect(s.x-boxW/2,s.y-boxH/2,boxW,boxH);
+    ctx.strokeStyle='rgba(74,112,112,0.45)';
+    ctx.lineWidth=1.5;
+    ctx.strokeRect(s.x-boxW/2,s.y-boxH/2,boxW,boxH);
+    if(boxW>10){
+      ctx.fillStyle='rgba(74,112,112,0.65)';
+      ctx.font=`${Math.max(7,boxW*0.35)}px 'Share Tech Mono',monospace`;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(i+1,s.x,s.y);
+    }
+  });
+}
+
+async function getLocationWeather(){
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const res=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current_weather=true`);
+      const data=await res.json();
+      currentTemp=Math.round(data.current_weather.temperature);onDataChange();
+    }catch(e){alert("Error al obtener clima.");}
+  });
+}
+
+function generateReport(){
+  const imgData=canvas.toDataURL("image/png");
+  const win=window.open('','_blank');
+  if(!win){alert("Permite ventanas emergentes.");return;}
+  win.document.write(`<html><head><title>Sub Arranger Report</title></head>
+  <body style="padding:40px;font-family:monospace;color:black;">
+  <div style="max-width:680px;margin:auto;border:4px solid black;border-left:5px solid #4a7070;padding:32px;">
+    <h1 style="font-size:24px;font-weight:900;letter-spacing:3px;margin-bottom:4px;">SUB ARRANGER</h1>
+    <p style="font-size:10px;border-bottom:1px solid #ddd;padding-bottom:8px;margin-bottom:16px;color:#777;">GENERADO: ${new Date().toLocaleString()}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px;">
+      <div>
+        <h3 style="font-size:9px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid #eee;padding-bottom:3px;margin-bottom:6px;">ENTORNO</h3>
+        <p style="font-size:12px;margin-bottom:3px;">Temperatura: ${currentTemp}°C</p>
+        <p style="font-size:12px;margin-bottom:3px;">Frecuencia: ${document.getElementById('freq').value} Hz</p>
+        <p style="font-size:12px;">λ: ${state.lambda.toFixed(2)} m</p>
+      </div>
+      <div>
+        <h3 style="font-size:9px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid #eee;padding-bottom:3px;margin-bottom:6px;">ARREGLO</h3>
+        <p style="font-size:12px;margin-bottom:3px;">Subs: <strong>${document.getElementById('sub-count').value} uds</strong></p>
+        <p style="font-size:12px;margin-bottom:3px;">Ancho caja: ${document.getElementById('sub-width').value} cm</p>
+        <p style="font-size:12px;margin-bottom:3px;">Luz: ${(state.gapChosen*100).toFixed(1)} cm  |  C a C: ${document.getElementById('res-c2c').innerText}</p>
+        <p style="font-size:20px;font-weight:900;margin-top:8px;">Total: ${document.getElementById('res-total').innerText}</p>
+      </div>
+    </div>
+    <img src="${imgData}" style="width:100%;border:1px solid #ddd;margin-bottom:14px;">
+    <button onclick="window.print()" style="background:black;color:white;padding:8px 20px;border:none;cursor:pointer;font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;">IMPRIMIR / PDF</button>
+  </div></body></html>`);
+}
+
+onDataChange();draw();
+</script>
+</body>
+</html>
